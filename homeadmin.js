@@ -3,9 +3,10 @@
   'use strict';
 
   const KEY = 'stackchan.phonelink.homeAdmin';
-  const ADMIN_HOST = 'macdemacbook-air.local';
-  const ADMIN_ORIGIN = 'http://macdemacbook-air.local:8000';
-  const HUB_ORIGIN = 'https://macdemacbook-air.local:8443';
+  const OLD_HOST = 'macdemacbook-air.local';
+  const ADMIN_HOST = 'macdemac-mini.local';
+  const ADMIN_ORIGIN = 'http://macdemac-mini.local:8000';
+  const HUB_ORIGIN = 'https://macdemac-mini.local:8443';
   const DEFAULTS = {
     base: ADMIN_ORIGIN,
     fallback: '',
@@ -125,6 +126,7 @@
     const port = _portOf(u);
     if (u.protocol === 'https:' || port === '8443') return ADMIN_ORIGIN;
     let host = String(u.hostname || '').toLowerCase().replace(/\.$/, '');
+    if (host === OLD_HOST) host = ADMIN_HOST;
     if (!host || host === 'localhost' || host === '127.0.0.1' || _ipv4(host)) host = ADMIN_HOST;
     if (port !== '8000' && port !== '80') {
       // Unexpected non-admin port: still keep http + stable host + 8000.
@@ -140,7 +142,7 @@
     return n === normalizeAdminBase(primary) ? '' : n;
   }
 
-  // 汇聚只用 https://macdemacbook-air.local:8443。证书不支持变化的局域网 IP，手机不能用 127.0.0.1。
+  // 汇聚只用 https://macdemac-mini.local:8443。证书不支持变化的局域网 IP，手机不能用 127.0.0.1。
   function normalizeHubUrl(url) {
     const raw = String(url || '').trim();
     if (!raw) return HUB_ORIGIN;
@@ -151,6 +153,7 @@
     const port = _portOf(u);
     if (port !== '8443' && port !== '443') return HUB_ORIGIN;
     let host = String(u.hostname || '').toLowerCase().replace(/\.$/, '');
+    if (host === OLD_HOST) host = ADMIN_HOST;
     if (!host || host === 'localhost' || host === '127.0.0.1' || _ipv4(host)) return HUB_ORIGIN;
     if (!host.endsWith('.local')) return HUB_ORIGIN;
     return 'https://' + host + ':8443';
@@ -167,14 +170,14 @@
     if (!raw) return '请填写家里电脑的地址。';
     let u;
     try { u = new URL(raw); }
-    catch (e) { return '地址格式不对，例如 http://macdemacbook-air.local:8000'; }
+    catch (e) { return '地址格式不对，例如 http://macdemac-mini.local:8000'; }
     if (u.protocol !== 'http:' && u.protocol !== 'https:') return '只支持 http 或 https。';
     if (u.username || u.password) return '地址里不要带账号密码。';
     if (u.hash || (u.search && u.search.length > 0)) {
       // allow empty query; reject unexpected noise
     }
     if (!isPrivateOrLocalHost(u.hostname)) {
-      return '请填写家里电脑的 .local 名称或局域网地址。保存后会改成 http://macdemacbook-air.local:8000。';
+      return '请填写家里电脑的 .local 名称或局域网地址。保存后会改成 http://macdemac-mini.local:8000。';
     }
     return null;
   }
@@ -189,12 +192,12 @@
     if (!raw) return '请填写家里电脑的汇聚地址。';
     let u;
     try { u = new URL(raw); }
-    catch (e) { return '地址格式不对，例如 https://macdemacbook-air.local:8443'; }
+    catch (e) { return '地址格式不对，例如 https://macdemac-mini.local:8443'; }
     if (u.protocol === 'http:') return '汇聚地址必须是 https（不能用 http，手机页面会拦截）。';
     if (u.protocol !== 'https:') return '汇聚地址必须是 https。';
     if (u.username || u.password) return '地址里不要带账号密码。';
     if (!isPrivateOrLocalHost(u.hostname)) {
-      return '请填写家里电脑的 .local 名称（例如 macdemacbook-air.local）。汇聚须使用 https，不要填公网地址。';
+      return '请填写家里电脑的 .local 名称（例如 macdemac-mini.local）。汇聚须使用 https，不要填公网地址。';
     }
     return null;
   }
@@ -242,7 +245,7 @@
       if ($('homeAdminBase')) $('homeAdminBase').value = next.base || '';
       if ($('homeAdminFallback')) $('homeAdminFallback').value = next.fallback || '';
       renderLinks();
-      let msg = '地址已保存。后台按钮打开 http://macdemacbook-air.local:8000，不会走到汇聚 8443。';
+      let msg = '地址已保存。后台按钮打开 http://macdemac-mini.local:8000，不会走到汇聚 8443。';
       if (base && normalizeAdminBase(base) !== base) {
         msg = '已改成后台地址 ' + next.base + '（不会使用汇聚 8443 或 127.0.0.1）。';
       }

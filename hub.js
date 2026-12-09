@@ -11,7 +11,7 @@
     : (root.PhoneLinkHomeAdmin || {});
 
   function defaultCfg() {
-    const d = Home.HUB_DEFAULTS || { url: 'https://macdemacbook-air.local:8443', fallback: '' };
+    const d = Home.HUB_DEFAULTS || { url: 'https://macdemac-mini.local:8443', fallback: '' };
     return { url: d.url, fallback: d.fallback || '', token: '' };
   }
 
